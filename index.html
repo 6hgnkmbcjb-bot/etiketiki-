@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Этикетки Xonaki</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#111;--muted:#666;--line:#ddd;--acc:#0a7d4f}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#17181b;--card:#222428;--ink:#eee;--muted:#aaa;--line:#3a3c42}}
+:root[data-theme="dark"]{--bg:#17181b;--card:#222428;--ink:#eee;--muted:#aaa;--line:#3a3c42}
+th{background:transparent!important}input{background:var(--card);color:var(--ink)}button:not(.main){background:var(--card);color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.ui{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--card);padding:12px;border-radius:10px;border:1px solid var(--line);position:sticky;top:0;z-index:2}
+.bar label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input[type=date],input[type=number],input[type=search]{font-size:16px;padding:6px 8px;border:1px solid #bbb;border-radius:6px}
+button{font-size:15px;padding:8px 14px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer}
+button.main{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--card);margin-top:12px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#fafafa}
+td input{width:70px}
+td.num{text-align:right;white-space:nowrap}
+tr.on{background:#eaf7f0}
+.hint{font-size:13px;color:var(--muted);margin:10px 2px;line-height:1.5}
+#preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#preview .lbl{outline:1px solid #999;background:#fff}
+/* ===== этикетка ===== */
+.lbl{width:40mm;height:30mm;overflow:hidden;color:#000;background:#fff;padding:1.2mm 1.5mm 1.2mm 3mm;
+  font-family:Arial,Helvetica,sans-serif;display:flex;flex-direction:column;justify-content:space-evenly;text-align:center;align-items:center}
+.lbl .nm,.lbl .pr{font-weight:700;font-size:4.6mm;line-height:1.1}
+.lbl .pr{white-space:nowrap}
+.lbl .sr{font-size:3.2mm;line-height:1.15}
+@page{size:40mm 30mm;margin:0}
+@media print{
+  body{background:#fff}
+  .ui{display:none}
+  #print{display:block}
+  #print .lbl{page-break-after:always;break-after:page}
+}
+@media screen{#print{display:none}}
+</style></head><body>
+<div class="ui">
+<h1>Этикетки Xonaki · 40×30 мм <span style="font-size:14px;color:#0a7d4f">версия от 26.11 · 51 продуктов</span></h1>
+<div class="bar">
+  <label>Дата печати<input type="date" id="d"></label>
+  <label>Срок годности по умолчанию, дней<input type="number" id="defs" min="0" value="3"></label>
+  <label>Поиск<input type="search" id="q" placeholder="название…"></label>
+  <button id="all1">Всем по 1</button>
+  <button id="clr">Очистить</button>
+  <button class="main" id="go">Скачать PDF для печати (<span id="cnt">0</span>)</button>
+</div>
+<div class="hint" id="msg"></div>
+<div class="hint">Дата печати сама ставится сегодняшней, при желании её можно поменять. «Годен до» = дата печати + срок в днях. Срок и количество можно поменять для каждого продукта, программа их запомнит.
+При печати выберите Xprinter, размер бумаги 40×30, масштаб 100% («Фактический размер»), поля «Нет».</div>
+<table><thead><tr><th>Продукт</th><th>Фасовка</th><th class="num">Цена</th><th>Срок, дн.</th><th>Штук</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="hint">Образец первой выбранной этикетки:</div>
+<div id="preview"></div>
+</div>
+<div id="print"></div>
+<script>
+const P=[{"n": "Атала", "w": "1 шт", "p": 85000, "b": "x-new26-0"}, {"n": "Атала думбалик", "w": "1 кг", "p": 160000, "b": "2000000000084"}, {"n": "Атала сариг ёг", "w": "0,5 кг", "p": 50000, "b": "2000000000169"}, {"n": "Блинчик", "w": "1 шт", "p": 4000, "b": "2000000000220"}, {"n": "Бодоми", "w": "6 шт", "p": 42000, "b": "2000000000244"}, {"n": "Бодоми пиширилган", "w": "1 шт", "p": 7000, "b": "2000000000336"}, {"n": "Бодоми хамир", "w": "1 шт", "p": 35000, "b": "2000000000381"}, {"n": "Ватрушка", "w": "1 шт", "p": 5000, "b": "2000000000275"}, {"n": "Гилослик пирог", "w": "1 шт", "p": 85000, "b": "2000000000374"}, {"n": "Голубци", "w": "1 упаковка", "p": 65000, "b": "x-new26-5"}, {"n": "Гўштли котлет", "w": "1 упаковка", "p": 72000, "b": "x-new26-3"}, {"n": "Дудланган думба", "w": "1 кг", "p": 250000, "b": "2000000000190"}, {"n": "Исмалоқ чучвара", "w": "1 кг", "p": 70000, "b": "2000000000121"}, {"n": "Исмалоқ чучвара", "w": "0,5 кг", "p": 40000, "b": "2000000000145"}, {"n": "Кабўти бичак", "w": "1 пачка", "p": 40000, "b": "x-new26-1"}, {"n": "Кабўтибарак", "w": "0,5 кг", "p": 40000, "b": "2000000000183"}, {"n": "Кадибарак", "w": "0,5 кг", "p": 40000, "b": "2000000000206"}, {"n": "Кадибичак", "w": "8 шт", "p": 32000, "b": "2000000000237"}, {"n": "Кадибичак пиширилган", "w": "1 шт", "p": 5000, "b": "2000000000329"}, {"n": "Клубника пирог", "w": "1 шт", "p": 100000, "b": "2000000000411"}, {"n": "Майда чучвара", "w": "0,5 кг", "p": 75000, "b": "x-new26-2"}, {"n": "Малиналик пирог", "w": "1 шт", "p": 100000, "b": "2000000000404"}, {"n": "Манпар", "w": "1 шт", "p": 20000, "b": "x-new26-11"}, {"n": "Манти хамир", "w": "1 шт", "p": 35000, "b": "2000000000312"}, {"n": "Мясной пирог", "w": "1 шт", "p": 65000, "b": "2000000000268"}, {"n": "П/п манти хамир", "w": "1 шт", "p": 35000, "b": "x-new26-9"}, {"n": "П/п сомса хамир", "w": "1 шт", "p": 60000, "b": "x-new26-7"}, {"n": "П/п фатир", "w": "1 шт", "p": 40000, "b": "x-new26-10"}, {"n": "П/п чучвара", "w": "1 упаковка", "p": 55000, "b": "x-new26-8"}, {"n": "Рангли чучвара", "w": "0,5 кг", "p": 60000, "b": "2000000000152"}, {"n": "Сомса", "w": "6 шт", "p": 42000, "b": "2000000000350"}, {"n": "Сомса пиширилган", "w": "1 шт", "p": 7000, "b": "2000000000367"}, {"n": "Сомса Хамир", "w": "1 шт", "p": 45000, "b": "2000000000305"}, {"n": "Сосиска в тесте", "w": "1 шт", "p": 10000, "b": "2000000000299"}, {"n": "Творог пирог", "w": "1 шт", "p": 85000, "b": "2000000000398"}, {"n": "Творож батончики", "w": "9 шт", "p": 45000, "b": "2000000000282"}, {"n": "Творож печенье", "w": "1 кг", "p": 65000, "b": "2000000000114"}, {"n": "Тефтель", "w": "1 упаковка", "p": 80000, "b": "x-new26-6"}, {"n": "Товуқли котлет", "w": "1 шт", "p": 35000, "b": "x-tovukli-kotlet"}, {"n": "Тухумбарак", "w": "1 шт", "p": 5000, "b": "2000000000213"}, {"n": "Угра", "w": "150 г", "p": 15000, "b": "2000000000473"}, {"n": "Фрикадельки", "w": "1 упаковка", "p": 75000, "b": "x-new26-4"}, {"n": "Хоним хамир", "w": "1 шт", "p": 30000, "b": "2000000000435"}, {"n": "Черешня пирог", "w": "1 шт", "p": 100000, "b": "2000000000428"}, {"n": "Чучвара", "w": "0,5 кг", "p": 55000, "b": "2000000000138"}, {"n": "Чўзма лағмон", "w": "1 кг", "p": 40000, "b": "2000000000091"}, {"n": "Чўзма лағмон", "w": "0,5 кг", "p": 20000, "b": "2000000000176"}, {"n": "Ёйма хамир", "w": "1 шт", "p": 35000, "b": "2000000000442"}, {"n": "Қайиш", "w": "0,3 кг", "p": 15000, "b": "2000000000459"}, {"n": "Қатлама кук пиёзлик", "w": "4 шт", "p": 26000, "b": "2000000000343"}, {"n": "Қатлама оддий", "w": "4 шт", "p": 20000, "b": "2000000000251"}];
+const LC=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+const RC=LC.map(c=>c.replace(/./g,b=>b=='0'?'1':'0'));
+const GC=RC.map(c=>c.split('').reverse().join(''));
+const PAR=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+function ean(d){ if(!/^\d{13}$/.test(d))return null; const p=PAR[+d[0]]; let s='101';
+ for(let i=0;i<6;i++)s+=(p[i]=='L'?LC:GC)[+d[1+i]]; s+='01010'; for(let i=7;i<13;i++)s+=RC[+d[i]]; return s+'101';}
+function svgEAN(d){const bits=ean(d); if(!bits)return '<div style="position:absolute;bottom:2mm;font-size:3mm">'+d+'</div>';
+ const m=.25,h=8.4,gx=[0,1,2,45,46,47,48,49,92,93,94],qz=2.2,W=qz+95*m+1; let r='';
+ for(let i=0;i<95;i++)if(bits[i]=='1')r+=`<rect x="${(qz+i*m).toFixed(3)}" y="0" width="${m}" height="${gx.includes(i)?h+1.4:h}"/>`;
+ const t=(x,s)=>`<text x="${x}" y="${h+2.6}" font-size="2.5" font-family="Arial" text-anchor="middle">${s}</text>`;
+ r+=t(qz-1.1,d[0])+t(qz+(3+21)*m,d.slice(1,7))+t(qz+(50+21)*m,d.slice(7));
+ return `<svg width="${W}mm" height="${h+2.9}mm" viewBox="0 0 ${W} ${h+2.9}" shape-rendering="crispEdges">${r}</svg>`;}
+const ls={get(k,v){try{const x=localStorage.getItem('xon_'+k);return x==null?v:JSON.parse(x)}catch(e){return v}},set(k,v){try{localStorage.setItem('xon_'+k,JSON.stringify(v))}catch(e){}}};
+const st=ls.get('st',{}); // barcode -> {s:days,c:count}
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('ru-RU').replace(/ |,/g,' ')+' сум';
+function today(){const t=new Date();t.setMinutes(t.getMinutes()-t.getTimezoneOffset());return t.toISOString().slice(0,10)}
+$('d').value=today(); $('defs').value=ls.get('defs',3);
+function until(days){const [y,m,d]=$('d').value.split('-').map(Number);const t=new Date(y,m-1,d+days);
+ return String(t.getDate()).padStart(2,'0')+'.'+String(t.getMonth()+1).padStart(2,'0')+'.'+t.getFullYear();}
+function days(p){const v=st[p.b]&&st[p.b].s;return (v===undefined||v==='')?+$('defs').value||0:+v}
+function count(p){return +(st[p.b]&&st[p.b].c)||0}
+function label(p){return `<div class="lbl"><div class="nm">${p.n}</div><div class="pr">${fmt(p.p)}</div><div class="sr">Годен до: ${until(days(p))}</div></div>`}
+function fit(root){root.querySelectorAll('.lbl').forEach(l=>{const nm=l.querySelector('.nm'),pr=l.querySelector('.pr');
+ const cs=getComputedStyle(l);const maxW=l.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+ let f=parseFloat(getComputedStyle(nm).fontSize);
+ while((l.scrollHeight>l.clientHeight+1||pr.scrollWidth>maxW+0.5)&&f>7){f-=.5;nm.style.fontSize=pr.style.fontSize=f+'px'}})}
+function render(){const q=$('q').value.toLowerCase();let tot=0,first=null;
+ $('tb').innerHTML=P.map((p,i)=>{const c=count(p);tot+=c;if(c&&!first)first=p;if(q&&!p.n.toLowerCase().includes(q))return '';
+  const s=st[p.b]&&st[p.b].s;return `<tr class="${c?'on':''}"><td>${p.n}</td><td>${p.w}</td><td class="num">${fmt(p.p)}</td>
+  <td><input type="number" min="0" data-i="${i}" data-k="s" value="${s??''}" placeholder="${$('defs').value}"></td>
+  <td><input type="number" min="0" data-i="${i}" data-k="c" value="${c||''}"></td></tr>`}).join('');
+ $('cnt').textContent=tot; $('preview').innerHTML=label(first||P[0]); fit($('preview'));}
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.k){const p=P[+t.dataset.i];st[p.b]=st[p.b]||{};st[p.b][t.dataset.k]=t.value;ls.set('st',st);render()}
+ if(t.id=='defs'){ls.set('defs',t.value);render()} if(t.id=='d')render();});
+$('q').oninput=render;
+$('all1').onclick=()=>{P.forEach(p=>{st[p.b]=st[p.b]||{};st[p.b].c=1});ls.set('st',st);render()};
+$('clr').onclick=()=>{P.forEach(p=>{if(st[p.b])st[p.b].c=0});ls.set('st',st);render()};
+function drawLabel(p){const K=12,W=40*K,H=30*K,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textAlign='center';x.textBaseline='alphabetic';
+ const L=3*K,R=W-1.5*K,cx=(L+R)/2,maxW=R-L;let fs=4.6*K;
+ const wrap=(t,f)=>{x.font='bold '+f+'px Arial, Helvetica, sans-serif';const w=t.split(' ');const lines=[];let cur='';
+  for(const s of w){const tr=cur?cur+' '+s:s;if(x.measureText(tr).width<=maxW||!cur)cur=tr;else{lines.push(cur);cur=s}}lines.push(cur);return lines};
+ let lines,price=fmt(p.p);
+ for(;;){lines=wrap(p.n,fs);x.font='bold '+fs+'px Arial';const pw=x.measureText(price).width;const lw=Math.max(...lines.map(l=>x.measureText(l).width));
+  if(lines.length<=2&&pw<=maxW&&lw<=maxW||fs<2.4*K)break;fs-=.2*K}
+ const sf=3.2*K,lh=fs*1.12,blocks=[lines.length*lh,fs*1.12,sf*1.15],tot=blocks.reduce((a,b)=>a+b,0),gap=(H-2.4*K-tot)/4;
+ let y=1.2*K+gap;x.font='bold '+fs+'px Arial, Helvetica, sans-serif';
+ lines.forEach((l,i)=>x.fillText(l,cx,y+lh*(i+1)-lh*0.22));y+=blocks[0]+gap;
+ x.fillText(price,cx,y+fs*0.88);y+=blocks[1]+gap;
+ x.font=sf+'px Arial, Helvetica, sans-serif';x.fillText('Годен до: '+until(days(p)),cx,y+sf*0.9);
+ return c.toDataURL('image/jpeg',0.95);}
+function msg(t,bad){const m=$('msg');m.textContent=t;m.style.color=bad?'#c0392b':'var(--muted)'}
+async function makePdf(){ // минимальный PDF: страница 40x30 мм = 113.39x85.04 pt, картинка JPEG
+ const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+ const imgs={},pages=[];P.forEach(p=>{const n=count(p);if(!n)return;if(!imgs[p.b]){const d=atob(drawLabel(p).split(',')[1]);const u=new Uint8Array(d.length);for(let i=0;i<d.length;i++)u[i]=d.charCodeAt(i);imgs[p.b]={u}}for(let k=0;k<n;k++)pages.push(p.b)});
+ let id=3;const keys=Object.keys(imgs);keys.forEach(k=>imgs[k].id=id++);const cs=id++;const content=enc.encode('');
+ const pw=113.39,ph=85.04;const pageIds=pages.map(()=>{const pid=id;id+=2;return pid});
+ const obj=(n,body)=>{offs[n]=len;push(n+' 0 obj\n');if(Array.isArray(body))body.forEach(push);else push(body);push('\nendobj\n')};
+ push('%PDF-1.4\n%âã\n');
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Kids ['+pageIds.map(i=>i+' 0 R').join(' ')+'] /Count '+pageIds.length+' >>');
+ keys.forEach(k=>{const im=imgs[k];obj(im.id,['<< /Type /XObject /Subtype /Image /Width 480 /Height 360 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.u.length+' >>\nstream\n',im.u,'\nendstream'])});
+ obj(cs,'<< >>');
+ pages.forEach((b,i)=>{const pid=pageIds[i],cid=pid+1,im=imgs[b];const c='q '+pw+' 0 0 '+ph+' 0 0 cm /Im Do Q';
+  obj(pid,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Im '+im.id+' 0 R >> >> /Contents '+cid+' 0 R >>');
+  obj(cid,'<< /Length '+c.length+' >>\nstream\n'+c+'\nendstream')});
+ const xref=len;let x='xref\n0 '+id+'\n0000000000 65535 f \n';for(let i=1;i<id;i++)x+=String(offs[i]||0).padStart(10,'0')+(offs[i]?' 00000 n \n':' 65535 f \n');
+ push(x+'trailer\n<< /Size '+id+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'});}
+$('go').onclick=async()=>{const tot=P.reduce((a,p)=>a+count(p),0);
+ if(!tot){msg('Укажите количество хотя бы для одного продукта',true);return}
+ const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+ if(!dl){let h='';P.forEach(p=>{for(let k=0;k<count(p);k++)h+=label(p)});$('print').innerHTML=h;$('print').style.display='block';fit($('print'));$('print').style.display='';window.print();return}
+ try{msg('Готовлю PDF…');const blob=await makePdf();await dl.save({filename:'Этикетки Xonaki '+$('d').value+'.pdf',data:blob});
+  msg('PDF сохранён. Откройте его и печатайте: Xprinter, бумага 40×30, масштаб 100% («Фактический размер»).')}
+ catch(e){msg(e&&e.code==='declined'?'Сохранение отменено.':'Не получилось сохранить PDF: '+((e&&(e.code||e.message))||e),true)}};
+if(!(window.claude&&window.claude.use))$('go').firstChild.textContent='Печать (';
+render();
+</script></body></html>
